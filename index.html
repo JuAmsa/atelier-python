@@ -637,9 +637,9 @@ $('clear').addEventListener('click', () => { if (running && mode === 'worker') s
 /* ---------- copier pour Claude ---------- */
 const fence = (txt, lang) => { const f = /```/.test(txt) ? '~~~~' : '```'; return f + (lang || '') + '\n' + txt.replace(/\s+$/, '') + '\n' + f; };
 function forClaude(){
-  const s = state(), parts = [];
+  const parts = [];
   parts.push('Ma réponse');
-  parts.push(fence(s.code || '', 'python'));
+  parts.push(fence(getCode() || '', 'python'));
   let res = hasRun ? transcript : '';
   if (res.length > 3000) res = res.slice(0, 3000) + '\n[…coupé]';
   parts.push(hasRun ? 'Résultat :\n' + fence(res || '(rien affiché)') : 'Résultat : pas encore lancé.');
