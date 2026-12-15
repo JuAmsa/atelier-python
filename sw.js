@@ -1,6 +1,6 @@
 // Atelier Python : garde l'app en cache pour qu'elle s'ouvre vite, même hors ligne.
 // Change le numéro de version quand tu modifies des fichiers, pour forcer la mise à jour.
-const CACHE = 'atelier-v1';
+const CACHE = 'atelier-v2';
 const FILES = [
   './',
   'index.html',

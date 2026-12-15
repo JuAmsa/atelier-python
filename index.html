@@ -44,7 +44,7 @@ h1{margin:0;flex:1;font:700 22px/1.05 var(--ui);letter-spacing:-.01em}
 #mode svg{width:18px;height:18px}
 </style>
 <header>
-  <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><path d="M19.5 3c-7 0-6.6 3-6.6 3v4.7h6.8v1.4H9.8S5 10.6 5 18s4.2 7.2 4.2 7.2h2.5v-3.5s-.1-4.2 4.1-4.2h6.8s4 .1 4-3.8V7.2S27.2 3 19.5 3z" fill="#5fa0de"/><path d="M20.5 37c7 0 6.6-3 6.6-3v-4.7h-6.8v-1.4h9.9S35 29.4 35 22s-4.2-7.2-4.2-7.2h-2.5v3.5s.1 4.2-4.1 4.2h-6.8s-4-.1-4 3.8v6.5S12.8 37 20.5 37z" fill="#ffd43b"/></svg>
+  <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#1f4f7a"/><path d="M11 12.8 19.3 20 11 27.2" fill="none" stroke="#ffd43b" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/><rect x="22.2" y="25.65" width="7.5" height="3.1" rx="1.55" fill="#ffd43b"/></svg>
   <h1>atelier.py</h1>
   <div id="status" role="status"><i></i><span id="stxt">chargement…</span></div>
   <button id="mode" type="button" aria-label="Changer de mode" title="Mode clair / sombre"></button>
@@ -61,9 +61,15 @@ main{max-width:1400px;margin:0 auto;display:grid;border-top:1px solid var(--line
 .bar button{display:inline-flex;align-items:center;gap:6px}
 .ci{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2}
 .sm{display:none}
-#save .dot{display:none;width:7px;height:7px;border-radius:50%;background:var(--yel);flex:none}
-#save.dirty .dot{display:inline-block}
-#save:not(.dirty){color:var(--mute)}
+#save{justify-content:center}
+#save .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}
+#save.dirty .dot{background:var(--err)}
+#save .wave{display:none;align-items:center;gap:4px;height:16px}
+#save .wave i{width:5px;height:5px;border-radius:50%;background:currentColor;animation:wave 1s ease-in-out infinite}
+#save .wave i:nth-child(2){animation-delay:.15s}#save .wave i:nth-child(3){animation-delay:.3s}
+#save.saving .dot,#save.saving #saveTxt{display:none}
+#save.saving .wave{display:inline-flex}
+@keyframes wave{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-4px);opacity:1}}
 @media(max-width:420px){.bar{gap:6px}.bar .file{display:none}#copyCode{margin-left:auto}.bar button{padding:0 9px}.lg{display:none}.sm{display:inline}}
 .CodeMirror,#plain{height:clamp(240px,44vh,620px);font:14.5px/1.75 var(--mono);background:var(--bg);color:var(--ink);border-top:1px solid var(--line)}
 @media(min-width:900px){.CodeMirror,#plain{height:calc(100vh - 230px);min-height:360px}}
@@ -92,7 +98,7 @@ main{max-width:1400px;margin:0 auto;display:grid;border-top:1px solid var(--line
 </style>
 <main>
   <section class="ed" aria-label="Éditeur">
-    <div class="bar"><span class="file" id="fileName">main.py</span><button id="copyCode" type="button" title="Copier le code"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span class="lg">Copier le code</span><span class="sm">Code</span></button><button id="copy" type="button" title="Copier le code et le résultat"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span class="lg">Copier tout</span><span class="sm">Tout</span></button><button id="save" type="button" title="Enregistrer (Ctrl + S)"><i class="dot"></i><span id="saveTxt">Enregistré</span></button><button id="run" type="button" disabled aria-label="Lancer" title="Lancer"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5v13l11-6.5z" fill="currentColor"/></svg></button></div>
+    <div class="bar"><span class="file" id="fileName">main.py</span><button id="copyCode" type="button" title="Copier le code"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span class="lg">Copier le code</span><span class="sm">Code</span></button><button id="copy" type="button" title="Copier le code et le résultat"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span class="lg">Copier tout</span><span class="sm">Tout</span></button><button id="save" type="button" title="Enregistrer (Ctrl + S)"><i class="dot"></i><span class="wave" aria-hidden="true"><i></i><i></i><i></i></span><span id="saveTxt">Enregistré</span></button><button id="run" type="button" disabled aria-label="Lancer" title="Lancer"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5v13l11-6.5z" fill="currentColor"/></svg></button></div>
     <textarea id="plain" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
     <div class="keys" id="keys" aria-label="Symboles"></div>
   </section>
@@ -217,10 +223,20 @@ function paintSave(){
   $('saveTxt').textContent = d ? 'Enregistrer' : 'Enregistré';
   $('fileName').textContent = d ? 'main.py •' : 'main.py';
 }
+let saving = false;
 function saveNow(){
+  if (saving) return;
   const c = getCode();
   try { localStorage.setItem('atelier.code', c); } catch (e) { toast('Impossible d\'enregistrer sur cet appareil'); return; }
-  savedCode = c; paintSave(); toast('Code enregistré');
+  const b = $('save');
+  saving = true;
+  b.style.minWidth = b.offsetWidth + 'px';
+  b.classList.add('saving'); b.setAttribute('aria-busy', 'true');
+  setTimeout(() => {
+    saving = false; savedCode = c;
+    b.classList.remove('saving'); b.removeAttribute('aria-busy'); b.style.minWidth = '';
+    paintSave();
+  }, 800);
 }
 
 /* ---------- console ---------- */
