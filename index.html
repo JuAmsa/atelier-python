@@ -8,7 +8,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="lib/codemirror/codemirror.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -22,6 +21,7 @@
 :root[data-theme=dark]:not([data-mode=light]),:root[data-mode=dark]{color-scheme:dark;--bg:#131518;--ink:#e7e5e1;--mute:#9aa3ad;--line:#23272d;--btn:#1a1d21;--btnline:#2a2f36;--con:#0b0c0e;--gut:#4d5560;--caret:#ffd43b;--ans:#7dd3fc;--err:#ff8a80;--hint:#ffd43b;--ok:#6fd08c;--var:#9cdcfe;--code:#d4d4d4;--sel:#26323f;--act:#181b1f;--mb:#4a4220;--kw:#c586c0;--def:#dcdcaa;--bi:#dcdcaa;--str:#ce9178;--num:#b5cea8;--com:#6a9955;--op:#d4d4d4;--meta:#dcdcaa}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
+html{background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--mono);overflow-x:clip}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:1px solid var(--btnline);background:var(--btn);border-radius:8px;min-height:36px;padding:0 12px;font:500 13px var(--ui)}
@@ -71,27 +71,21 @@ main{max-width:1400px;margin:0 auto;display:grid;border-top:1px solid var(--line
 #save.saving .wave{display:inline-flex}
 @keyframes wave{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-4px);opacity:1}}
 @media(max-width:420px){.bar{gap:6px}.bar .file{display:none}#copyCode{margin-left:auto}.bar button{padding:0 9px}.lg{display:none}.sm{display:inline}}
-.CodeMirror,#plain{height:clamp(240px,44vh,620px);font:14.5px/1.75 var(--mono);background:var(--bg);color:var(--ink);border-top:1px solid var(--line)}
-@media(min-width:900px){.CodeMirror,#plain{height:calc(100vh - 230px);min-height:360px}}
-#plain{width:100%;border-left:0;border-right:0;border-bottom:0;padding:10px 14px;resize:vertical;display:block;tab-size:4}
-.CodeMirror-gutters{background:var(--bg);border-right:0}
-.CodeMirror-linenumber{color:var(--gut);padding-right:10px}
-.CodeMirror-lines{padding:12px 0}
-.CodeMirror-cursor{border-left:2px solid var(--caret)}
-.CodeMirror-selected,.CodeMirror-focused .CodeMirror-selected{background:var(--sel)!important}
-.CodeMirror-activeline-background{background:var(--act)}
-.CodeMirror-matchingbracket{color:var(--ink)!important;background:var(--mb);outline:none}
-.cm-s-default{color:var(--code)}
-.cm-s-default .cm-keyword{color:var(--kw)}
-.cm-s-default .cm-def{color:var(--def)}
-.cm-s-default .cm-builtin{color:var(--bi)}
-.cm-s-default .cm-string,.cm-s-default .cm-string-2{color:var(--str)}
-.cm-s-default .cm-number,.cm-s-default .cm-atom{color:var(--num)}
-.cm-s-default .cm-comment{color:var(--com);font-style:italic}
-.cm-s-default .cm-variable,.cm-s-default .cm-variable-2,.cm-s-default .cm-variable-3,.cm-s-default .cm-property,.cm-s-default .cm-type{color:var(--var)}
-.cm-s-default .cm-operator,.cm-s-default .cm-punctuation,.cm-s-default .cm-bracket{color:var(--op)}
-.cm-s-default .cm-meta{color:var(--meta)}
-.cm-s-default .cm-error{color:var(--err);background:none}
+#plain,#edwrap .cm-editor{height:clamp(240px,44vh,620px);background:var(--bg);color:var(--code);border-top:1px solid var(--line);font-size:14.5px}
+@media(min-width:900px){#plain,#edwrap .cm-editor{height:calc(100vh - 230px);min-height:360px}}
+#plain{width:100%;border-left:0;border-right:0;border-bottom:0;padding:10px 14px;resize:vertical;display:block;tab-size:4;font:14.5px/1.75 var(--mono)}
+#edwrap .cm-editor.cm-focused{outline:none}
+#edwrap .cm-scroller{font-family:var(--mono);line-height:1.75}
+#edwrap .cm-content{padding:12px 0;caret-color:var(--caret)}
+#edwrap .cm-gutters{background:var(--bg);border-right:0;color:var(--gut)}
+#edwrap .cm-lineNumbers .cm-gutterElement{padding:0 10px 0 12px}
+#edwrap .cm-activeLine,#edwrap .cm-activeLineGutter{background:var(--act)}
+#edwrap .cm-cursor,#edwrap .cm-dropCursor{border-left:2px solid var(--caret)}
+#edwrap .cm-selectionBackground,#edwrap .cm-focused .cm-selectionBackground,#edwrap .cm-content ::selection{background:var(--sel)!important}
+#edwrap .cm-matchingBracket{background:var(--mb);color:inherit}
+#edwrap .cm-nonmatchingBracket{color:var(--err)}
+.tok-kw{color:var(--kw)}.tok-fn,.tok-meta{color:var(--def)}.tok-cls{color:var(--bi)}.tok-str{color:var(--str)}.tok-num{color:var(--num)}
+.tok-com{color:var(--com);font-style:italic}.tok-var{color:var(--var)}.tok-op{color:var(--op)}.tok-err{color:var(--err)}
 .keys{display:flex;gap:6px;overflow-x:auto;padding:8px max(12px,3vw);border-top:1px solid var(--line);scrollbar-width:none}
 .keys button{flex:none;min-width:42px;min-height:42px;padding:0 10px;font:600 15px var(--mono)}
 .keys button.w{font:600 14px var(--ui)}
@@ -99,7 +93,7 @@ main{max-width:1400px;margin:0 auto;display:grid;border-top:1px solid var(--line
 <main>
   <section class="ed" aria-label="Éditeur">
     <div class="bar"><span class="file" id="fileName">main.py</span><button id="copyCode" type="button" title="Copier le code"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span class="lg">Copier le code</span><span class="sm">Code</span></button><button id="copy" type="button" title="Copier le code et le résultat"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span class="lg">Copier tout</span><span class="sm">Tout</span></button><button id="save" type="button" title="Enregistrer (Ctrl + S)"><i class="dot"></i><span class="wave" aria-hidden="true"><i></i><i></i><i></i></span><span id="saveTxt">Enregistré</span></button><button id="run" type="button" disabled aria-label="Lancer" title="Lancer"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5v13l11-6.5z" fill="currentColor"/></svg></button></div>
-    <textarea id="plain" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+    <div id="edwrap"><textarea id="plain" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Ton code"></textarea></div>
     <div class="keys" id="keys" aria-label="Symboles"></div>
   </section>
 
@@ -133,11 +127,7 @@ main{max-width:1400px;margin:0 auto;display:grid;border-top:1px solid var(--line
 <div id="toast"></div>
 <div id="dlg" role="dialog" aria-modal="true" aria-label="Texte à copier"><div><b>Sélectionne tout et copie</b><textarea id="dlgTxt" readonly></textarea><button id="dlgClose">Fermer</button></div></div>
 
-<script src="lib/codemirror/codemirror.js"></script>
-<script src="lib/codemirror/python.js"></script>
-<script src="lib/codemirror/matchbrackets.js"></script>
-<script src="lib/codemirror/closebrackets.js"></script>
-<script src="lib/codemirror/active-line.js"></script>
+<script src="lib/cm6.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -159,39 +149,23 @@ const getCode = () => cm ? cm.getValue() : plain.value;
 const setCode = v => cm ? cm.setValue(v) : (plain.value = v);
 
 function makeEditor(){
-  if (!window.CodeMirror) {
-    plain.addEventListener('keydown', e => {
-      if (e.key === 'Tab') { e.preventDefault(); insert('    '); }
-      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); run(); }
-      if (e.key.toLowerCase() === 's' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); saveNow(); }
-    });
-    plain.addEventListener('input', save);
-    return;
+  if (window.CM6) {
+    try {
+      cm = window.CM6.create($('edwrap'), plain.value, { onChange: save, onRun: () => run(), onSave: () => saveNow() });
+      plain.style.display = 'none';
+      return;
+    } catch (e) { cm = null; }
   }
-  cm = CodeMirror.fromTextArea(plain, {
-    mode: { name: 'python', version: 3 },
-    lineNumbers: true, indentUnit: 4, tabSize: 4, indentWithTabs: false,
-    smartIndent: true, matchBrackets: true, autoCloseBrackets: true,
-    styleActiveLine: true, lineWrapping: true, viewportMargin: Infinity,
-    extraKeys: {
-      Tab: c => c.somethingSelected() ? c.indentSelection('add') : c.replaceSelection('    ', 'end'),
-      'Shift-Tab': c => c.indentSelection('subtract'),
-      'Ctrl-Enter': () => run(), 'Cmd-Enter': () => run(),
-      'Ctrl-S': () => saveNow(), 'Cmd-S': () => saveNow(),
-      Backspace: c => {
-        const cur = c.getCursor(), before = c.getLine(cur.line).slice(0, cur.ch);
-        if (!c.somethingSelected() && before.length && /^ +$/.test(before)) {
-          const n = ((before.length - 1) % 4) + 1;
-          c.replaceRange('', { line: cur.line, ch: cur.ch - n }, cur);
-        } else return CodeMirror.Pass;
-      }
-    }
+  plain.addEventListener('keydown', e => {
+    if (e.key === 'Tab') { e.preventDefault(); insert('    '); }
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); run(); }
+    if (e.key.toLowerCase() === 's' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); saveNow(); }
   });
-  cm.on('change', save);
+  plain.addEventListener('input', save);
 }
 
 function insert(t){
-  if (cm) { cm.replaceSelection(t, 'end'); cm.focus(); return; }
+  if (cm) { cm.insert(t); return; }
   const s = plain.selectionStart, e = plain.selectionEnd;
   plain.setRangeText(t, s, e, 'end'); plain.focus(); save();
 }
@@ -204,12 +178,11 @@ $('keys').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const [l, a] = KEYS[b.dataset.i];
   if (!cm) { insert(a === 'tab' ? '    ' : a ? '' : l); return; }
-  if (a === 'tab') cm.execCommand(cm.somethingSelected() ? 'indentMore' : 'insertSoftTab');
-  else if (a === 'dedent') cm.execCommand('indentLess');
+  if (a === 'tab') cm.tab();
+  else if (a === 'dedent') cm.dedent();
   else if (a === 'undo') cm.undo();
   else if (a === 'redo') cm.redo();
   else insert(l);
-  cm.focus();
 });
 
 /* ---------- état sauvegardé ---------- */
@@ -619,13 +592,14 @@ function paintMode(){
   b.innerHTML = d ? SUN : MOON;
   const l = d ? 'Passer en mode clair' : 'Passer en mode sombre';
   b.title = l; b.setAttribute('aria-label', l);
+  const tc = document.querySelector('meta[name=theme-color]');
+  if (tc) tc.setAttribute('content', d ? '#131518' : '#ffffff');
 }
 { const m = store.get('mode'); if (m === 'dark' || m === 'light') rootEl.dataset.mode = m; }
 paintMode();
 $('mode').addEventListener('click', () => {
   const m = curMode() === 'dark' ? 'light' : 'dark';
   rootEl.dataset.mode = m; store.set('mode', m); paintMode();
-  if (cm) cm.refresh();
 });
 try { darkMQ && darkMQ.addEventListener('change', paintMode); } catch (e) {}
 const modeObs = new MutationObserver(paintMode);

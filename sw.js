@@ -1,6 +1,6 @@
 // Atelier Python : garde l'app en cache pour qu'elle s'ouvre vite, même hors ligne.
 // Change le numéro de version quand tu modifies des fichiers, pour forcer la mise à jour.
-const CACHE = 'atelier-v2';
+const CACHE = 'atelier-v3';
 const FILES = [
   './',
   'index.html',
@@ -11,12 +11,7 @@ const FILES = [
   'icons/apple-touch-icon.png',
   'lib/brython.min.js',
   'lib/brython_stdlib.js',
-  'lib/codemirror/codemirror.js',
-  'lib/codemirror/codemirror.css',
-  'lib/codemirror/python.js',
-  'lib/codemirror/matchbrackets.js',
-  'lib/codemirror/closebrackets.js',
-  'lib/codemirror/active-line.js'
+  'lib/cm6.js'
 ];
 
 self.addEventListener('install', e => {
