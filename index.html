@@ -71,19 +71,16 @@ main{max-width:1400px;margin:0 auto;display:grid;border-top:1px solid var(--line
 #save.saving .wave{display:inline-flex}
 @keyframes wave{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-4px);opacity:1}}
 @media(max-width:420px){.bar{gap:6px}.bar .file{display:none}#copyCode{margin-left:auto}.bar button{padding:0 9px}.lg{display:none}.sm{display:inline}}
-#plain,#edwrap .cm-editor{height:clamp(240px,44vh,620px);background:var(--bg);color:var(--code);border-top:1px solid var(--line);font-size:14.5px}
-@media(min-width:900px){#plain,#edwrap .cm-editor{height:calc(100vh - 230px);min-height:360px}}
-#plain{width:100%;border-left:0;border-right:0;border-bottom:0;padding:10px 14px;resize:vertical;display:block;tab-size:4;font:14.5px/1.75 var(--mono)}
-#edwrap .cm-editor.cm-focused{outline:none}
-#edwrap .cm-scroller{font-family:var(--mono);line-height:1.75}
-#edwrap .cm-content{padding:12px 0;caret-color:var(--caret)}
-#edwrap .cm-gutters{background:var(--bg);border-right:0;color:var(--gut)}
-#edwrap .cm-lineNumbers .cm-gutterElement{padding:0 10px 0 12px}
-#edwrap .cm-activeLine,#edwrap .cm-activeLineGutter{background:var(--act)}
-#edwrap .cm-cursor,#edwrap .cm-dropCursor{border-left:2px solid var(--caret)}
-#edwrap .cm-selectionBackground,#edwrap .cm-focused .cm-selectionBackground,#edwrap .cm-content ::selection{background:var(--sel)!important}
-#edwrap .cm-matchingBracket{background:var(--mb);color:inherit}
-#edwrap .cm-nonmatchingBracket{color:var(--err)}
+#edwrap{display:flex;height:clamp(240px,44vh,620px);background:var(--bg);border-top:1px solid var(--line);--fs:16px}
+@media(min-width:900px){#edwrap{height:calc(100vh - 230px);min-height:360px;--fs:15px}}
+.gut{flex:none;width:44px;overflow:hidden;color:var(--gut);text-align:right;padding:12px 10px 0 0;font:var(--fs)/1.75 var(--mono);user-select:none;-webkit-user-select:none}
+#gutIn{white-space:pre;will-change:transform}
+.area{position:relative;flex:1;min-width:0}
+#hl,#plain{position:absolute;inset:0;margin:0;border:0;padding:12px 14px 48px 4px;font:var(--fs)/1.75 var(--mono);white-space:pre;tab-size:4;letter-spacing:0;word-spacing:0;font-variant-ligatures:none;text-rendering:optimizeSpeed}
+#hl{overflow:hidden;color:var(--code);pointer-events:none}
+#hl code{font:inherit}
+#plain{width:100%;height:100%;background:transparent;color:transparent;-webkit-text-fill-color:transparent;caret-color:var(--caret);resize:none;overflow:auto;outline:none;overflow-wrap:normal;-webkit-tap-highlight-color:transparent}
+#plain::selection{background:rgba(110,160,230,.35);-webkit-text-fill-color:transparent}
 .tok-kw{color:var(--kw)}.tok-fn,.tok-meta{color:var(--def)}.tok-cls{color:var(--bi)}.tok-str{color:var(--str)}.tok-num{color:var(--num)}
 .tok-com{color:var(--com);font-style:italic}.tok-var{color:var(--var)}.tok-op{color:var(--op)}.tok-err{color:var(--err)}
 .keys{display:flex;gap:6px;overflow-x:auto;padding:8px max(12px,3vw);border-top:1px solid var(--line);scrollbar-width:none}
@@ -93,7 +90,7 @@ main{max-width:1400px;margin:0 auto;display:grid;border-top:1px solid var(--line
 <main>
   <section class="ed" aria-label="Éditeur">
     <div class="bar"><span class="file" id="fileName">main.py</span><button id="copyCode" type="button" title="Copier le code"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span class="lg">Copier le code</span><span class="sm">Code</span></button><button id="copy" type="button" title="Copier le code et le résultat"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span class="lg">Copier tout</span><span class="sm">Tout</span></button><button id="save" type="button" title="Enregistrer (Ctrl + S)"><i class="dot"></i><span class="wave" aria-hidden="true"><i></i><i></i><i></i></span><span id="saveTxt">Enregistré</span></button><button id="run" type="button" disabled aria-label="Lancer" title="Lancer"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5v13l11-6.5z" fill="currentColor"/></svg></button></div>
-    <div id="edwrap"><textarea id="plain" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Ton code"></textarea></div>
+    <div id="edwrap"><div class="gut" aria-hidden="true"><div id="gutIn">1</div></div><div class="area"><pre id="hl" aria-hidden="true"><code id="hlc"></code></pre><textarea id="plain" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Ton code"></textarea></div></div>
     <div class="keys" id="keys" aria-label="Symboles"></div>
   </section>
 
@@ -127,7 +124,6 @@ main{max-width:1400px;margin:0 auto;display:grid;border-top:1px solid var(--line
 <div id="toast"></div>
 <div id="dlg" role="dialog" aria-modal="true" aria-label="Texte à copier"><div><b>Sélectionne tout et copie</b><textarea id="dlgTxt" readonly></textarea><button id="dlgClose">Fermer</button></div></div>
 
-<script src="lib/cm6.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -143,45 +139,109 @@ const store = {
 };
 
 /* ---------- éditeur ---------- */
-let cm = null;
-const plain = $('plain');
-const getCode = () => cm ? cm.getValue() : plain.value;
-const setCode = v => cm ? cm.setValue(v) : (plain.value = v);
-
-function makeEditor(){
-  if (window.CM6) {
-    try {
-      cm = window.CM6.create($('edwrap'), plain.value, { onChange: save, onRun: () => run(), onSave: () => saveNow() });
-      plain.style.display = 'none';
-      return;
-    } catch (e) { cm = null; }
+/* ---------- éditeur : un vrai champ de texte, avec la coloration dessinée dessous ---------- */
+const plain = $('plain'), hlc = $('hlc'), hl = $('hl'), gutIn = $('gutIn');
+const getCode = () => plain.value;
+const KW = new Set('False None True and as assert async await break case class continue def del elif else except finally for from global if import in is lambda match nonlocal not or pass raise return try while with yield'.split(' '));
+const BI = new Set('print input int float str bool len range list dict set tuple abs min max sum sorted reversed enumerate zip map filter round type isinstance open any all chr ord format divmod pow iter next super object'.split(' '));
+const TOK = /(#[^\n]*)|((?:[rRbBuUfF]{1,2})?(?:"""[\s\S]*?(?:"""|$)|'''[\s\S]*?(?:'''|$)|"(?:[^"\\\n]|\\.)*"?|'(?:[^'\\\n]|\\.)*'?))|(\b\d[\d_]*(?:\.\d*)?(?:[eE][+-]?\d+)?j?|\.\d+)|([A-Za-z_À-ɏ][\wÀ-ɏ]*)|([^\s\w#"'À-ɏ]+)/g;
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function colorize(src){
+  let out = '', last = 0, prev = '', m;
+  TOK.lastIndex = 0;
+  while ((m = TOK.exec(src))) {
+    if (m[0] === '') { TOK.lastIndex++; continue; }
+    out += esc(src.slice(last, m.index));
+    let cls;
+    if (m[1]) cls = 'com';
+    else if (m[2]) cls = 'str';
+    else if (m[3]) cls = 'num';
+    else if (m[4]) {
+      const w = m[4];
+      if (KW.has(w)) cls = 'kw';
+      else if (prev === 'def') cls = 'fn';
+      else if (prev === 'class') cls = 'cls';
+      else if (/^\s*\(/.test(src.slice(TOK.lastIndex)) || BI.has(w)) cls = 'fn';
+      else cls = 'var';
+      prev = w;
+    } else cls = 'op';
+    if (!m[4]) prev = '';
+    out += '<span class="tok-' + cls + '">' + esc(m[0]) + '</span>';
+    last = TOK.lastIndex;
   }
-  plain.addEventListener('keydown', e => {
-    if (e.key === 'Tab') { e.preventDefault(); insert('    '); }
-    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); run(); }
-    if (e.key.toLowerCase() === 's' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); saveNow(); }
-  });
-  plain.addEventListener('input', save);
+  return out + esc(src.slice(last)) + '\n';
 }
+let gutN = 0;
+function refresh(){
+  hlc.innerHTML = colorize(plain.value);
+  const n = plain.value.split('\n').length;
+  if (n !== gutN) { gutN = n; gutIn.textContent = Array.from({ length: n }, (_, i) => i + 1).join('\n'); }
+  syncScroll();
+}
+function syncScroll(){
+  hl.scrollTop = plain.scrollTop; hl.scrollLeft = plain.scrollLeft;
+  gutIn.style.transform = 'translateY(' + (-plain.scrollTop) + 'px)';
+}
+function setCode(v){ plain.value = v; refresh(); }
 
+/* insertion qui garde l'historique (annuler / rétablir) du champ */
 function insert(t){
-  if (cm) { cm.insert(t); return; }
+  plain.focus();
+  if (!document.execCommand('insertText', false, t)) {
+    const s = plain.selectionStart, e = plain.selectionEnd;
+    plain.setRangeText(t, s, e, 'end');
+    plain.dispatchEvent(new Event('input'));
+  }
+}
+const lineStart = pos => plain.value.lastIndexOf('\n', pos - 1) + 1;
+function indentText(){
   const s = plain.selectionStart, e = plain.selectionEnd;
-  plain.setRangeText(t, s, e, 'end'); plain.focus(); save();
+  if (s === e) { insert('    '); return; }
+  const a = lineStart(s), block = plain.value.slice(a, e);
+  plain.setSelectionRange(a, e);
+  insert(block.replace(/^/gm, '    '));
+}
+function dedentText(){
+  const s = plain.selectionStart, e = plain.selectionEnd, a = lineStart(s);
+  const block = plain.value.slice(a, Math.max(e, s));
+  const out = block.replace(/^ {1,4}/gm, '');
+  if (out === block) return;
+  plain.focus();
+  plain.setSelectionRange(a, Math.max(e, s));
+  insert(out);
+  if (s === e) { const p = Math.max(a, s - (block.length - out.length)); plain.setSelectionRange(p, p); }
+}
+function makeEditor(){
+  plain.addEventListener('input', () => { refresh(); save(); });
+  plain.addEventListener('scroll', syncScroll);
+  /* Entrée : garde l'indentation, et ajoute 4 espaces après une ligne qui finit par « : » */
+  plain.addEventListener('beforeinput', e => {
+    if ((e.inputType !== 'insertLineBreak' && e.inputType !== 'insertParagraph') || !e.cancelable) return;
+    const s = plain.selectionStart, a = lineStart(s), before = plain.value.slice(a, s);
+    let ind = before.match(/^ */)[0];
+    if (/:\s*$/.test(before)) ind += '    ';
+    e.preventDefault();
+    insert('\n' + ind);
+  });
+  plain.addEventListener('keydown', e => {
+    const mod = e.ctrlKey || e.metaKey;
+    if (e.key === 'Tab') { e.preventDefault(); e.shiftKey ? dedentText() : indentText(); }
+    else if (mod && e.key === 'Enter') { e.preventDefault(); run(); }
+    else if (mod && e.key.toLowerCase() === 's') { e.preventDefault(); saveNow(); }
+  });
+  refresh();
 }
 
 /* barre de symboles pour le téléphone */
 const KEYS = [['⇥','tab','w'],['⇤','dedent','w'],[':'],['('],[')'],['['],[']'],['"'],["'"],['='],['#'],['_'],['+'],['-'],['*'],['/'],['<'],['>'],['{'],['}'],[','],['.'],['↶','undo','w'],['↷','redo','w']];
-$('keys').innerHTML = KEYS.map(([l, a, c], i) => `<button type="button" data-i="${i}" class="${c || ''}" aria-label="${a || l}">${l}</button>`).join('');
+$('keys').innerHTML = KEYS.map(([l, a, c], i) => `<button type="button" tabindex="-1" data-i="${i}" class="${c || ''}" aria-label="${a || l}">${l}</button>`).join('');
 $('keys').addEventListener('mousedown', e => e.preventDefault());
 $('keys').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const [l, a] = KEYS[b.dataset.i];
-  if (!cm) { insert(a === 'tab' ? '    ' : a ? '' : l); return; }
-  if (a === 'tab') cm.tab();
-  else if (a === 'dedent') cm.dedent();
-  else if (a === 'undo') cm.undo();
-  else if (a === 'redo') cm.redo();
+  if (a === 'tab') indentText();
+  else if (a === 'dedent') dedentText();
+  else if (a === 'undo' || a === 'redo') { plain.focus(); document.execCommand(a); }
   else insert(l);
 });
 
