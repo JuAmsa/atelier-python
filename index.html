@@ -81,6 +81,18 @@ main{max-width:1400px;margin:0 auto;display:grid;border-top:1px solid var(--line
 #hl code{font:inherit}
 #plain{width:100%;height:100%;background:transparent;color:transparent;-webkit-text-fill-color:transparent;caret-color:var(--caret);resize:none;overflow:auto;outline:none;overflow-wrap:normal;-webkit-tap-highlight-color:transparent}
 #plain::selection{background:rgba(110,160,230,.35);-webkit-text-fill-color:transparent}
+#edwrap .cm-editor{flex:1;min-width:0;height:100%;background:var(--bg);color:var(--code);font-size:var(--fs)}
+#edwrap .cm-editor.cm-focused{outline:none}
+#edwrap .cm-scroller{font-family:var(--mono);line-height:1.75}
+#edwrap .cm-content{padding:12px 0;caret-color:var(--caret)}
+#edwrap .cm-gutters{background:var(--bg);border-right:0;color:var(--gut)}
+#edwrap .cm-lineNumbers .cm-gutterElement{padding:0 10px 0 12px}
+#edwrap .cm-activeLine,#edwrap .cm-activeLineGutter{background:var(--act)}
+#edwrap .cm-cursor,#edwrap .cm-dropCursor{border-left:2px solid var(--caret)}
+#edwrap .cm-selectionBackground,#edwrap .cm-focused .cm-selectionBackground,#edwrap .cm-content ::selection{background:var(--sel)!important}
+#edwrap .cm-matchingBracket{background:var(--mb);color:inherit}
+#edwrap .cm-nonmatchingBracket{color:var(--err)}
+#edwrap.full .gut,#edwrap.full .area{display:none}
 .tok-kw{color:var(--kw)}.tok-fn,.tok-meta{color:var(--def)}.tok-cls{color:var(--bi)}.tok-str{color:var(--str)}.tok-num{color:var(--num)}
 .tok-com{color:var(--com);font-style:italic}.tok-var{color:var(--var)}.tok-op{color:var(--op)}.tok-err{color:var(--err)}
 .keys{display:flex;gap:6px;overflow-x:auto;padding:8px max(12px,3vw);border-top:1px solid var(--line);scrollbar-width:none}
@@ -141,7 +153,11 @@ const store = {
 /* ---------- éditeur ---------- */
 /* ---------- éditeur : un vrai champ de texte, avec la coloration dessinée dessous ---------- */
 const plain = $('plain'), hlc = $('hlc'), hl = $('hl'), gutIn = $('gutIn');
-const getCode = () => plain.value;
+/* Sur ordinateur (souris ou pavé tactile), on charge l'éditeur de code complet ;
+   sur téléphone ou tablette, on garde le champ de texte natif, plus fiable avec le clavier tactile. */
+const WANT_FULL = !!(window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches);
+let cm = null;
+const getCode = () => cm ? cm.getValue() : plain.value;
 const KW = new Set('False None True and as assert async await break case class continue def del elif else except finally for from global if import in is lambda match nonlocal not or pass raise return try while with yield'.split(' '));
 const BI = new Set('print input int float str bool len range list dict set tuple abs min max sum sorted reversed enumerate zip map filter round type isinstance open any all chr ord format divmod pow iter next super object'.split(' '));
 const TOK = /(#[^\n]*)|((?:[rRbBuUfF]{1,2})?(?:"""[\s\S]*?(?:"""|$)|'''[\s\S]*?(?:'''|$)|"(?:[^"\\\n]|\\.)*"?|'(?:[^'\\\n]|\\.)*'?))|(\b\d[\d_]*(?:\.\d*)?(?:[eE][+-]?\d+)?j?|\.\d+)|([A-Za-z_À-ɏ][\wÀ-ɏ]*)|([^\s\w#"'À-ɏ]+)/g;
@@ -182,10 +198,11 @@ function syncScroll(){
   hl.scrollTop = plain.scrollTop; hl.scrollLeft = plain.scrollLeft;
   gutIn.style.transform = 'translateY(' + (-plain.scrollTop) + 'px)';
 }
-function setCode(v){ plain.value = v; refresh(); }
+function setCode(v){ if (cm) cm.setValue(v); else { plain.value = v; refresh(); } }
 
 /* insertion qui garde l'historique (annuler / rétablir) du champ */
 function insert(t){
+  if (cm) { cm.insert(t); return; }
   plain.focus();
   if (!document.execCommand('insertText', false, t)) {
     const s = plain.selectionStart, e = plain.selectionEnd;
@@ -195,6 +212,7 @@ function insert(t){
 }
 const lineStart = pos => plain.value.lastIndexOf('\n', pos - 1) + 1;
 function indentText(){
+  if (cm) { cm.tab(); return; }
   const s = plain.selectionStart, e = plain.selectionEnd;
   if (s === e) { insert('    '); return; }
   const a = lineStart(s), block = plain.value.slice(a, e);
@@ -202,6 +220,7 @@ function indentText(){
   insert(block.replace(/^/gm, '    '));
 }
 function dedentText(){
+  if (cm) { cm.dedent(); return; }
   const s = plain.selectionStart, e = plain.selectionEnd, a = lineStart(s);
   const block = plain.value.slice(a, Math.max(e, s));
   const out = block.replace(/^ {1,4}/gm, '');
@@ -212,6 +231,13 @@ function dedentText(){
   if (s === e) { const p = Math.max(a, s - (block.length - out.length)); plain.setSelectionRange(p, p); }
 }
 function makeEditor(){
+  if (WANT_FULL && window.CM6) {
+    try {
+      cm = window.CM6.create($('edwrap'), plain.value, { onChange: save, onRun: () => run(), onSave: () => saveNow() });
+      $('edwrap').classList.add('full');
+      return;
+    } catch (e) { cm = null; }
+  }
   plain.addEventListener('input', () => { refresh(); save(); });
   plain.addEventListener('scroll', syncScroll);
   /* Entrée : garde l'indentation, et ajoute 4 espaces après une ligne qui finit par « : » */
@@ -241,7 +267,7 @@ $('keys').addEventListener('click', e => {
   const [l, a] = KEYS[b.dataset.i];
   if (a === 'tab') indentText();
   else if (a === 'dedent') dedentText();
-  else if (a === 'undo' || a === 'redo') { plain.focus(); document.execCommand(a); }
+  else if (a === 'undo' || a === 'redo') { if (cm) cm[a](); else { plain.focus(); document.execCommand(a); } }
   else insert(l);
 });
 
@@ -670,10 +696,11 @@ $('save').addEventListener('click', saveNow);
 document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); saveNow(); } });
 window.addEventListener('beforeunload', e => { if (isDirty()) { e.preventDefault(); e.returnValue = ''; } });
 
-function start(){
+async function start(){
   const saved = store.get('code');
   plain.value = saved ?? SAMPLE.code;
   savedCode = plain.value;
+  if (WANT_FULL) { try { await loadScript('lib/cm6.js'); } catch (e) {} }
   makeEditor();
   paintSave(); ui();
   boot();

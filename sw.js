@@ -1,6 +1,6 @@
 // Atelier Python : garde l'app en cache pour qu'elle s'ouvre vite, même hors ligne.
 // Change le numéro de version quand tu modifies des fichiers, pour forcer la mise à jour.
-const CACHE = 'atelier-v4';
+const CACHE = 'atelier-v5';
 const FILES = [
   './',
   'index.html',
@@ -10,7 +10,8 @@ const FILES = [
   'icons/icon-maskable-512.png',
   'icons/apple-touch-icon.png',
   'lib/brython.min.js',
-  'lib/brython_stdlib.js'
+  'lib/brython_stdlib.js',
+  'lib/cm6.js'
 ];
 
 self.addEventListener('install', e => {
