@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atelier Python</title>
+<meta name="theme-color" content="#131518">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lib/codemirror/codemirror.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Atelier">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{color-scheme:light;--yel:#ffd43b;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;--ui:"Space Grotesk",system-ui,sans-serif;--bg:#ffffff;--ink:#17191c;--mute:#62676e;--line:#e6e6e3;--btn:#ffffff;--btnline:#dcdcd8;--con:#f4f4f2;--gut:#a2a6ac;--caret:#a87d00;--ans:#0b65a3;--err:#c0262d;--hint:#835d00;--ok:#2a7d3f;--var:#001080;--code:#1f1f1f;--sel:#dbe7f3;--act:#f6f6f4;--mb:#ffe98a;--kw:#af00db;--def:#795e26;--bi:#795e26;--str:#a31515;--num:#098658;--com:#008000;--op:#383a42;--meta:#795e26}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]):not([data-mode=light]){color-scheme:dark;--bg:#131518;--ink:#e7e5e1;--mute:#9aa3ad;--line:#23272d;--btn:#1a1d21;--btnline:#2a2f36;--con:#0b0c0e;--gut:#4d5560;--caret:#ffd43b;--ans:#7dd3fc;--err:#ff8a80;--hint:#ffd43b;--ok:#6fd08c;--var:#9cdcfe;--code:#d4d4d4;--sel:#26323f;--act:#181b1f;--mb:#4a4220;--kw:#c586c0;--def:#dcdcaa;--bi:#dcdcaa;--str:#ce9178;--num:#b5cea8;--com:#6a9955;--op:#d4d4d4;--meta:#dcdcaa}}
+:root[data-theme=dark]:not([data-mode=light]),:root[data-mode=dark]{color-scheme:dark;--bg:#131518;--ink:#e7e5e1;--mute:#9aa3ad;--line:#23272d;--btn:#1a1d21;--btnline:#2a2f36;--con:#0b0c0e;--gut:#4d5560;--caret:#ffd43b;--ans:#7dd3fc;--err:#ff8a80;--hint:#ffd43b;--ok:#6fd08c;--var:#9cdcfe;--code:#d4d4d4;--sel:#26323f;--act:#181b1f;--mb:#4a4220;--kw:#c586c0;--def:#dcdcaa;--bi:#dcdcaa;--str:#ce9178;--num:#b5cea8;--com:#6a9955;--op:#d4d4d4;--meta:#dcdcaa}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--mono);overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--btnline);background:var(--btn);border-radius:8px;min-height:36px;padding:0 12px;font:500 13px var(--ui)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--caret);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;align-items:center;gap:10px;padding:16px max(16px,3vw) 12px;padding-top:max(16px,env(safe-area-inset-top,0px));max-width:1400px;margin:0 auto}
+.logo{width:26px;height:26px;flex:none}
+h1{margin:0;flex:1;font:700 22px/1.05 var(--ui);letter-spacing:-.01em}
+#status{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mute)}
+#status i{width:8px;height:8px;border-radius:50%;background:var(--caret);flex:none}
+#status.ready i{background:var(--ok)}#status.busy i{background:var(--caret);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.3}}
+#mode{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;display:grid;place-items:center}
+#mode svg{width:18px;height:18px}
+</style>
+<header>
+  <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><path d="M19.5 3c-7 0-6.6 3-6.6 3v4.7h6.8v1.4H9.8S5 10.6 5 18s4.2 7.2 4.2 7.2h2.5v-3.5s-.1-4.2 4.1-4.2h6.8s4 .1 4-3.8V7.2S27.2 3 19.5 3z" fill="#5fa0de"/><path d="M20.5 37c7 0 6.6-3 6.6-3v-4.7h-6.8v-1.4h9.9S35 29.4 35 22s-4.2-7.2-4.2-7.2h-2.5v3.5s.1 4.2-4.1 4.2h-6.8s-4-.1-4 3.8v6.5S12.8 37 20.5 37z" fill="#ffd43b"/></svg>
+  <h1>atelier.py</h1>
+  <div id="status" role="status"><i></i><span id="stxt">chargement…</span></div>
+  <button id="mode" type="button" aria-label="Changer de mode" title="Mode clair / sombre"></button>
+</header>
+
+<style>
+main{max-width:1400px;margin:0 auto;display:grid;border-top:1px solid var(--line)}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}.con{border-left:1px solid var(--line)}}
+.bar{display:flex;align-items:center;gap:8px;padding:10px max(12px,3vw) 10px}
+.bar .file{flex:1;font-size:13px;color:var(--mute)}
+#run{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;border:0;background:var(--yel);color:#131518;display:grid;place-items:center}
+#run svg{width:16px;height:16px;margin-left:2px}
+#run.on svg{margin-left:0}
+.bar button{display:inline-flex;align-items:center;gap:6px}
+.ci{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2}
+.sm{display:none}
+#save .dot{display:none;width:7px;height:7px;border-radius:50%;background:var(--yel);flex:none}
+#save.dirty .dot{display:inline-block}
+#save:not(.dirty){color:var(--mute)}
+@media(max-width:420px){.bar{gap:6px}.bar .file{display:none}#copyCode{margin-left:auto}.bar button{padding:0 9px}.lg{display:none}.sm{display:inline}}
+.CodeMirror,#plain{height:clamp(240px,44vh,620px);font:14.5px/1.75 var(--mono);background:var(--bg);color:var(--ink);border-top:1px solid var(--line)}
+@media(min-width:900px){.CodeMirror,#plain{height:calc(100vh - 230px);min-height:360px}}
+#plain{width:100%;border-left:0;border-right:0;border-bottom:0;padding:10px 14px;resize:vertical;display:block;tab-size:4}
+.CodeMirror-gutters{background:var(--bg);border-right:0}
+.CodeMirror-linenumber{color:var(--gut);padding-right:10px}
+.CodeMirror-lines{padding:12px 0}
+.CodeMirror-cursor{border-left:2px solid var(--caret)}
+.CodeMirror-selected,.CodeMirror-focused .CodeMirror-selected{background:var(--sel)!important}
+.CodeMirror-activeline-background{background:var(--act)}
+.CodeMirror-matchingbracket{color:var(--ink)!important;background:var(--mb);outline:none}
+.cm-s-default{color:var(--code)}
+.cm-s-default .cm-keyword{color:var(--kw)}
+.cm-s-default .cm-def{color:var(--def)}
+.cm-s-default .cm-builtin{color:var(--bi)}
+.cm-s-default .cm-string,.cm-s-default .cm-string-2{color:var(--str)}
+.cm-s-default .cm-number,.cm-s-default .cm-atom{color:var(--num)}
+.cm-s-default .cm-comment{color:var(--com);font-style:italic}
+.cm-s-default .cm-variable,.cm-s-default .cm-variable-2,.cm-s-default .cm-variable-3,.cm-s-default .cm-property,.cm-s-default .cm-type{color:var(--var)}
+.cm-s-default .cm-operator,.cm-s-default .cm-punctuation,.cm-s-default .cm-bracket{color:var(--op)}
+.cm-s-default .cm-meta{color:var(--meta)}
+.cm-s-default .cm-error{color:var(--err);background:none}
+.keys{display:flex;gap:6px;overflow-x:auto;padding:8px max(12px,3vw);border-top:1px solid var(--line);scrollbar-width:none}
+.keys button{flex:none;min-width:42px;min-height:42px;padding:0 10px;font:600 15px var(--mono)}
+.keys button.w{font:600 14px var(--ui)}
+</style>
+<main>
+  <section class="ed" aria-label="Éditeur">
+    <div class="bar"><span class="file" id="fileName">main.py</span><button id="copyCode" type="button" title="Copier le code"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span class="lg">Copier le code</span><span class="sm">Code</span></button><button id="copy" type="button" title="Copier le code et le résultat"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span class="lg">Copier tout</span><span class="sm">Tout</span></button><button id="save" type="button" title="Enregistrer (Ctrl + S)"><i class="dot"></i><span id="saveTxt">Enregistré</span></button><button id="run" type="button" disabled aria-label="Lancer" title="Lancer"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5v13l11-6.5z" fill="currentColor"/></svg></button></div>
+    <textarea id="plain" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+    <div class="keys" id="keys" aria-label="Symboles"></div>
+  </section>
+
+<style>
+.con{background:var(--con);border-top:1px solid var(--line);display:flex;flex-direction:column;min-height:300px}
+.chead{display:flex;align-items:center;justify-content:space-between;padding:6px max(10px,3vw) 0 max(16px,3vw);font-size:12px;color:var(--mute)}
+#clear{border:0;background:transparent;color:var(--mute);font:500 12px var(--mono);min-height:36px;padding:0 6px}
+#out{flex:1;margin:0;padding:8px max(16px,3vw) 24px;overflow:auto;font:14px/1.7 var(--mono);white-space:pre-wrap;word-break:break-word;max-height:70vh}
+@media(min-width:900px){#out{max-height:calc(100vh - 150px)}}
+#out .e{color:var(--err)}#out .s{color:var(--mute)}#out .h{color:var(--hint)}#out .k{color:var(--ok)}#out .u{color:var(--ans)}
+#stdin{display:inline-block;vertical-align:baseline;background:transparent;border:0;border-bottom:1px solid var(--caret);color:var(--ans);font:inherit;font-size:max(16px,1em);padding:0 2px;margin:0;min-width:10ch;max-width:100%;caret-color:var(--caret);outline:none;field-sizing:content}
+#enter{display:inline-flex;align-items:center;min-height:32px;padding:0 10px;margin:8px 0 0;border:0;border-radius:8px;background:var(--yel);color:#131518;font:600 13px var(--ui);vertical-align:middle}
+.foot{margin:0;padding:0 max(16px,3vw) 16px;font-size:12px;color:var(--mute)}
+</style>
+  <section class="con" aria-label="Console">
+    <div class="chead"><span>console</span><button id="clear" type="button">effacer</button></div>
+    <pre id="out" aria-live="polite"><span class="s">Appuie sur ▶ : le résultat s'affiche ici. Quand ton programme pose une question avec input(), tape ta réponse ici, puis Entrée.</span></pre>
+    <p class="foot">Python tourne sur ton appareil · ton code est gardé dans ce navigateur · le code de départ est un exemple</p>
+  </section>
+</main>
+
+<style>
+#toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font:600 14px var(--ui);transition:.2s;pointer-events:none;max-width:calc(100% - 32px);text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#dlg{position:fixed;inset:0;background:rgba(5,8,12,.6);display:none;align-items:center;justify-content:center;padding:16px}
+#dlg.on{display:flex}
+#dlg div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px;width:min(640px,100%);display:grid;gap:10px}
+#dlg b{font:700 16px var(--ui)}
+#dlg textarea{width:100%;height:50vh;font:14px var(--mono);background:var(--con);border:1px solid var(--line);border-radius:8px;padding:10px}
+</style>
+<div id="toast"></div>
+<div id="dlg" role="dialog" aria-modal="true" aria-label="Texte à copier"><div><b>Sélectionne tout et copie</b><textarea id="dlgTxt" readonly></textarea><button id="dlgClose">Fermer</button></div></div>
+
+<script src="lib/codemirror/codemirror.js"></script>
+<script src="lib/codemirror/python.js"></script>
+<script src="lib/codemirror/matchbrackets.js"></script>
+<script src="lib/codemirror/closebrackets.js"></script>
+<script src="lib/codemirror/active-line.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const MAX_OUT = 100000;
+const SAMPLE = {
+  code: '# Exemple : modifie-moi, puis appuie sur Lancer\nprenom = input("Ton prénom ? ")\n\nfor i in range(3):\n    print(f"Bonjour {prenom} ! ({i + 1})")\n',
+};
+
+/* ---------- stockage ---------- */
+const store = {
+  get(k){ try { return localStorage.getItem('atelier.' + k); } catch(e) { return null; } },
+  set(k, v){ try { localStorage.setItem('atelier.' + k, v); } catch(e) {} }
+};
+
+/* ---------- éditeur ---------- */
+let cm = null;
+const plain = $('plain');
+const getCode = () => cm ? cm.getValue() : plain.value;
+const setCode = v => cm ? cm.setValue(v) : (plain.value = v);
+
+function makeEditor(){
+  if (!window.CodeMirror) {
+    plain.addEventListener('keydown', e => {
+      if (e.key === 'Tab') { e.preventDefault(); insert('    '); }
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); run(); }
+      if (e.key.toLowerCase() === 's' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); saveNow(); }
+    });
+    plain.addEventListener('input', save);
+    return;
+  }
+  cm = CodeMirror.fromTextArea(plain, {
+    mode: { name: 'python', version: 3 },
+    lineNumbers: true, indentUnit: 4, tabSize: 4, indentWithTabs: false,
+    smartIndent: true, matchBrackets: true, autoCloseBrackets: true,
+    styleActiveLine: true, lineWrapping: true, viewportMargin: Infinity,
+    extraKeys: {
+      Tab: c => c.somethingSelected() ? c.indentSelection('add') : c.replaceSelection('    ', 'end'),
+      'Shift-Tab': c => c.indentSelection('subtract'),
+      'Ctrl-Enter': () => run(), 'Cmd-Enter': () => run(),
+      'Ctrl-S': () => saveNow(), 'Cmd-S': () => saveNow(),
+      Backspace: c => {
+        const cur = c.getCursor(), before = c.getLine(cur.line).slice(0, cur.ch);
+        if (!c.somethingSelected() && before.length && /^ +$/.test(before)) {
+          const n = ((before.length - 1) % 4) + 1;
+          c.replaceRange('', { line: cur.line, ch: cur.ch - n }, cur);
+        } else return CodeMirror.Pass;
+      }
+    }
+  });
+  cm.on('change', save);
+}
+
+function insert(t){
+  if (cm) { cm.replaceSelection(t, 'end'); cm.focus(); return; }
+  const s = plain.selectionStart, e = plain.selectionEnd;
+  plain.setRangeText(t, s, e, 'end'); plain.focus(); save();
+}
+
+/* barre de symboles pour le téléphone */
+const KEYS = [['⇥','tab','w'],['⇤','dedent','w'],[':'],['('],[')'],['['],[']'],['"'],["'"],['='],['#'],['_'],['+'],['-'],['*'],['/'],['<'],['>'],['{'],['}'],[','],['.'],['↶','undo','w'],['↷','redo','w']];
+$('keys').innerHTML = KEYS.map(([l, a, c], i) => `<button type="button" data-i="${i}" class="${c || ''}" aria-label="${a || l}">${l}</button>`).join('');
+$('keys').addEventListener('mousedown', e => e.preventDefault());
+$('keys').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const [l, a] = KEYS[b.dataset.i];
+  if (!cm) { insert(a === 'tab' ? '    ' : a ? '' : l); return; }
+  if (a === 'tab') cm.execCommand(cm.somethingSelected() ? 'indentMore' : 'insertSoftTab');
+  else if (a === 'dedent') cm.execCommand('indentLess');
+  else if (a === 'undo') cm.undo();
+  else if (a === 'redo') cm.redo();
+  else insert(l);
+  cm.focus();
+});
+
+/* ---------- état sauvegardé ---------- */
+/* mémoire : le code est gardé dans l'appareil quand on appuie sur Enregistrer */
+let savedCode = '';
+const isDirty = () => getCode() !== savedCode;
+function save(){ paintSave(); }
+function paintSave(){
+  const d = isDirty();
+  $('save').classList.toggle('dirty', d);
+  $('saveTxt').textContent = d ? 'Enregistrer' : 'Enregistré';
+  $('fileName').textContent = d ? 'main.py •' : 'main.py';
+}
+function saveNow(){
+  const c = getCode();
+  try { localStorage.setItem('atelier.code', c); } catch (e) { toast('Impossible d\'enregistrer sur cet appareil'); return; }
+  savedCode = c; paintSave(); toast('Code enregistré');
+}
+
+/* ---------- console ---------- */
+const out = $('out');
+let transcript = '', outLen = 0, pending = [], raf = 0, hasRun = false;
+function write(text, cls){
+  pending.push([text, cls]);
+  if (!raf) raf = requestAnimationFrame(flush);
+}
+function flush(){
+  raf = 0;
+  const atBottom = out.scrollHeight - out.scrollTop - out.clientHeight < 40;
+  for (const [t, c] of pending) {
+    const last = out.lastChild;
+    if (last && last.nodeType === 1 && last.className === (c || 'o')) last.textContent += t;
+    else { const s = document.createElement('span'); s.className = c || 'o'; s.textContent = t; out.appendChild(s); }
+  }
+  pending = [];
+  if (atBottom) out.scrollTop = out.scrollHeight;
+}
+function clearOut(){ out.textContent = ''; transcript = ''; outLen = 0; pending = []; }
+
+const HINTS = {
+  IndentationError: 'Problème d\'indentation : les lignes d\'un même bloc doivent être décalées pareil (4 espaces), et un bloc décalé est attendu après une ligne qui finit par « : ».',
+  TabError: 'Mélange de tabulations et d\'espaces : utilise seulement des espaces (le bouton ⇥ en met 4).',
+  SyntaxError: 'Python ne comprend pas cette ligne : vérifie les « : » après if/for/while/def, les parenthèses et les guillemets.',
+  NameError: 'Ce nom n\'existe pas : faute de frappe, variable pas encore créée, ou guillemets oubliés autour d\'un texte ?',
+  TypeError: 'Les types ne vont pas ensemble (par exemple texte + nombre). Pense à int(), float() ou str().',
+  ValueError: 'La valeur n\'a pas la bonne forme, par exemple int("abc").',
+  ZeroDivisionError: 'Division par zéro.',
+  IndexError: 'Cette position n\'existe pas dans la liste. Rappel : on compte à partir de 0.',
+  KeyError: 'Cette clé n\'existe pas dans le dictionnaire.',
+  AttributeError: 'Ce type d\'objet n\'a pas cette méthode ou cet attribut.',
+  ModuleNotFoundError: 'Ce module n\'est pas disponible ici.',
+  RecursionError: 'La fonction s\'appelle elle-même sans fin : il manque un cas d\'arrêt.'
+};
+
+/* ---------- moteur Python : Brython, en arrière-plan (Web Worker) si possible ---------- */
+const BRY_HOSTS = [new URL('lib/', location.href).href, 'https://cdn.jsdelivr.net/npm/brython@3.14.3/'];
+const RUNNER = W => `
+${W}
+import sys, time
+
+NAME = "<ton code>"
+
+class _Stop(BaseException):
+    pass
+
+class _NeedInput(BaseException):
+    pass
+
+class _Out:
+    def __init__(self, kind):
+        self.kind = kind
+    def write(self, t):
+        t = str(t)
+        if t and W.postOut(self.kind, t):
+            raise _Stop("Sortie trop longue")
+        return len(t)
+    def flush(self):
+        pass
+
+_inputs = []
+
+def _input(prompt=""):
+    sys.stdout.write(str(prompt))
+    if not _inputs:
+        raise _NeedInput()
+    v = _inputs.pop(0)
+    W.postOut("in", v + "\\n")
+    return v
+
+def _sleep(s=0):
+    if _inputs:
+        return  # on rejoue le début du programme : pas besoin d'attendre à nouveau
+    W.pause(float(s) * 1000)
+
+time.sleep = _sleep
+
+def _fmt(e, src):
+    lines = src.split("\\n")
+    ln = None
+    if isinstance(e, SyntaxError):
+        ln = getattr(e, "lineno", None)
+        msg = getattr(e, "msg", None) or str(e)
+    else:
+        msg = str(e)
+        tb = e.__traceback__
+        while tb is not None:
+            try:
+                if tb.tb_frame.f_code.co_filename == NAME:
+                    ln = tb.tb_lineno
+            except Exception:
+                pass
+            tb = tb.tb_next
+    out = []
+    if isinstance(ln, int) and 0 < ln <= len(lines):
+        out.append("Erreur ligne " + str(ln) + " :\\n    " + lines[ln - 1].strip())
+    out.append(type(e).__name__ + (": " + msg if msg else ""))
+    return "\\n".join(out) + "\\n"
+
+def run(src, inputs, seed):
+    _inputs[:] = [str(x) for x in inputs]
+    try:
+        import random
+        random.seed(seed)
+    except Exception:
+        pass
+    old = sys.stdout, sys.stderr
+    sys.stdout, sys.stderr = _Out("out"), _Out("err")
+    st = "ok"
+    try:
+        g = {"__name__": "__main__", "input": _input}
+        exec(compile(src, NAME, "exec"), g)
+    except _NeedInput:
+        st = "input"
+    except SystemExit:
+        pass
+    except BaseException as e:
+        st = "error"
+        try:
+            sys.stderr.write(_fmt(e, src))
+        except BaseException:
+            pass
+    finally:
+        sys.stdout, sys.stderr = old
+    return st
+
+W.pyRun = run
+W.pyReady()
+`;
+/* pause bloquante : vraie attente dans un worker, attente active sinon */
+const PAUSE_SRC = `function(ms){
+  if (!(ms > 0)) return;
+  try { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms); return; } catch (e) {}
+  const end = performance.now() + ms; while (performance.now() < end) {}
+}`;
+const WORKER_SRC = `
+postMessage({ t: 'alive' });
+self.Event = self.Event || class Event {};
+self.pause = ${PAUSE_SRC};
+self.postOut = (k, s) => { postMessage({ t: k, s }); return false; };
+self.pyReady = () => postMessage({ t: 'ready' });
+let err = null;
+for (const base of ${JSON.stringify(BRY_HOSTS)}) {
+  try { importScripts(base + 'brython.min.js', base + 'brython_stdlib.js'); err = null; break; }
+  catch (e) { err = e; }
+}
+if (err) postMessage({ t: 'fail', s: String(err.message || err) });
+else {
+  try { __BRYTHON__.debug = 1; __BRYTHON__.runPythonSource(${JSON.stringify(RUNNER('from browser import self as W'))}, 'runner'); }
+  catch (e) { postMessage({ t: 'fail', s: String(e.message || e) }); }
+}
+onmessage = ev => {
+  const t0 = performance.now();
+  let st = 'error';
+  try { st = String(self.pyRun(ev.data.code, ev.data.answers, ev.data.seed)); }
+  catch (e) { postMessage({ t: 'err', s: String(e.message || e) + '\\n' }); }
+  postMessage({ t: 'done', st, ms: performance.now() - t0 });
+};`;
+
+let mode = 'worker', worker = null, ready = false, running = false, waiting = false;
+let bootT0 = 0, tick = 0, slowT = 0, watchdog = 0, lastErr = '', capHit = false, mainLoaded = false;
+let answers = [], seed = 0, runT0 = 0, clearPending = false;
+
+function setStatus(cls, txt){ $('status').className = cls; $('stxt').textContent = txt; }
+function ui(){
+  const busy = running || waiting, r = $('run');
+  r.disabled = !ready || (running && mode !== 'worker');
+  r.classList.toggle('on', busy);
+  r.innerHTML = busy ? '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" rx="1" fill="currentColor"/><rect x="9.5" y="2" width="3.5" height="12" rx="1" fill="currentColor"/></svg>'
+                     : '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5v13l11-6.5z" fill="currentColor"/></svg>';
+  const lbl = !ready ? 'Chargement…' : busy ? 'Arrêter' : 'Lancer';
+  r.title = lbl; r.setAttribute('aria-label', lbl);
+}
+function loadScript(src){
+  return new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = src; s.onload = res; s.onerror = () => rej(new Error('fichier introuvable ou bloqué : ' + src));
+    document.head.appendChild(s);
+  });
+}
+function beginLoading(){
+  ready = false; ui();
+  bootT0 = performance.now();
+  clearInterval(tick); clearTimeout(slowT);
+  const show = () => setStatus('', 'Chargement de Python… ' + Math.round((performance.now() - bootT0) / 1000) + ' s');
+  show(); tick = setInterval(show, 500);
+  slowT = setTimeout(() => write('\nPython met plus de 30 secondes à se charger. Si ça ne bouge plus, recharge la page et dis-le à Claude.\n', 'h'), 30000);
+}
+function onReady(){
+  clearInterval(tick); clearTimeout(slowT); clearTimeout(watchdog);
+  ready = true; ui();
+  setStatus('ready', 'Python prêt');
+}
+function onFail(msg){
+  clearInterval(tick); clearTimeout(slowT);
+  setStatus('', 'Python n\'a pas pu se charger');
+  write('\nPython n\'a pas pu se charger : ' + msg + '\nRecharge la page ; si ça recommence, envoie ce message à Claude.\n', 'e');
+}
+
+/* tout ce que Python écrit passe ici ; renvoie true pour interrompre (mode page) */
+function onOutput(kind, s){
+  if (clearPending) { clearPending = false; clearOut(); }
+  if (capHit) return false;
+  if (kind === 'err') lastErr += s;
+  transcript += s; outLen += s.length;
+  write(s, kind === 'err' ? 'e' : kind === 'in' ? 'u' : null);
+  if (outLen > MAX_OUT) {
+    capHit = true;
+    write('\n[Sortie trop longue : programme arrêté. Une boucle infinie ?]\n', 'h');
+    if (mode === 'worker') stop(true);
+    return true;
+  }
+  return false;
+}
+
+/* --- moteur en arrière-plan --- */
+function startWorker(){
+  mode = 'worker'; beginLoading();
+  let alive = false;
+  const fallback = () => {
+    if (mode !== 'worker' || ready) return;
+    clearTimeout(watchdog);
+    try { worker && worker.terminate(); } catch (e) {}
+    worker = null;
+    bootMain();
+  };
+  try { worker = new Worker(URL.createObjectURL(new Blob([WORKER_SRC], { type: 'text/javascript' }))); }
+  catch (e) { fallback(); return; }
+  watchdog = setTimeout(() => { if (!alive) fallback(); }, 4000);
+  worker.onmessage = ({ data: m }) => {
+    if (m.t === 'alive') { alive = true; clearTimeout(watchdog); watchdog = setTimeout(fallback, 30000); }
+    else if (m.t === 'ready') onReady();
+    else if (m.t === 'fail') { if (ready) onFail(m.s); else fallback(); }
+    else if (m.t === 'out' || m.t === 'err' || m.t === 'in') { if (running) onOutput(m.t, m.s); }
+    else if (m.t === 'done') { if (running) done(m.st, m.ms); }
+  };
+  worker.onerror = e => { if (e.preventDefault) e.preventDefault(); if (!ready) fallback(); };
+}
+
+/* --- moteur dans la page (secours) --- */
+async function bootMain(){
+  mode = 'main'; beginLoading();
+  window.Event = window.Event || class Event {};
+  window.pause = new Function('return ' + PAUSE_SRC)();
+  window.postOut = (k, s) => onOutput(k, s);
+  window.pyReady = onReady;
+  try {
+    if (!mainLoaded) {
+      let err = null;
+      for (const base of BRY_HOSTS) {
+        try { await loadScript(base + 'brython.min.js'); await loadScript(base + 'brython_stdlib.js'); err = null; break; }
+        catch (e) { err = e; }
+      }
+      if (err) throw err;
+      mainLoaded = true;
+    }
+    window.brython({ debug: 1, ids: [] });
+    window.__BRYTHON__.runPythonSource(RUNNER('from browser import window as W'), 'runner');
+  } catch (e) { onFail(String(e.message || e)); }
+}
+
+/* --- exécution --- */
+function run(){
+  if (!ready || running) return;
+  answers = []; seed = Math.floor(Math.random() * 1e9); hasRun = true;
+  execute();
+}
+/* Un navigateur ne sait pas mettre un programme en pause pour attendre le clavier :
+   à chaque réponse, le programme repart du début avec toutes les réponses déjà
+   données (et le même tirage aléatoire). L'affichage est celui d'un terminal. */
+function execute(){
+  removeStdin();
+  lastErr = ''; capHit = false; waiting = false; running = true; ui();
+  setStatus('busy', 'Exécution…');
+  runT0 = performance.now();
+  if (mode === 'worker') {
+    clearPending = answers.length > 0;  /* garde l'écran jusqu'à la nouvelle sortie : pas de clignotement */
+    if (!clearPending) clearOut();
+    worker.postMessage({ code: getCode(), answers, seed });
+    return;
+  }
+  clearPending = false; clearOut();
+  let st = 'error';
+  try { st = String(window.pyRun(getCode(), answers, seed)); }
+  catch (e) { onOutput('err', String(e.message || e) + '\n'); }
+  done(st, performance.now() - runT0);
+}
+function done(st, ms){
+  if (clearPending) { clearPending = false; clearOut(); }
+  running = false;
+  flush();
+  if (st === 'input') { askInput(); return; }
+  ui(); setStatus('ready', 'Prêt');
+  if (st !== 'ok') {
+    const names = lastErr.match(/^(\w+Error)\b/gm);
+    const name = names && names[names.length - 1];
+    if (name && HINTS[name]) write('\nIndice : ' + HINTS[name] + '\n', 'h');
+  } else {
+    if (!transcript) write('(Le programme n\'a rien affiché. As-tu pensé à print() ?)\n', 's');
+    write('\n— Terminé en ' + (ms < 1000 ? Math.round(ms) + ' ms' : (ms / 1000).toFixed(2).replace('.', ',') + ' s') + ' —\n', 'k');
+  }
+}
+function removeStdin(){ ['stdin', 'enter'].forEach(id => { const el = $(id); if (el) { const nl = el.nextSibling; el.remove(); if (id === 'stdin' && nl && nl.nodeType === 3) nl.remove(); } }); }
+function askInput(){
+  waiting = true; ui();
+  setStatus('busy', 'À toi : tape ta réponse');
+  const f = document.createElement('input');
+  f.id = 'stdin'; f.type = 'text'; f.autocomplete = 'off'; f.spellcheck = false;
+  f.setAttribute('autocapitalize', 'off'); f.setAttribute('autocorrect', 'off');
+  f.setAttribute('enterkeyhint', 'send'); f.setAttribute('aria-label', 'Ta réponse');
+  const b = document.createElement('button');
+  b.id = 'enter'; b.type = 'button'; b.textContent = 'Entrée ↵';
+  const send = () => { if (!waiting) return; answers.push(f.value); execute(); };
+  f.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); send(); } });
+  b.addEventListener('click', send);
+  out.appendChild(f); out.appendChild(document.createTextNode('\n')); out.appendChild(b);
+  f.focus({ preventScroll: true });
+  out.scrollTop = out.scrollHeight;
+  f.scrollIntoView?.({ block: 'nearest' });
+}
+function stop(auto){
+  if (waiting) {
+    removeStdin(); waiting = false; ui(); setStatus('ready', 'Prêt');
+    if (!auto) { write('\n[Programme arrêté]\n', 'h'); transcript += '\n[Programme arrêté]'; }
+    return;
+  }
+  if (!running || mode !== 'worker') return;
+  worker.terminate(); worker = null; running = false; clearPending = false;
+  if (!auto) write('\n[Programme arrêté]\n', 'h');
+  transcript += '\n[Programme arrêté]';
+  startWorker();
+}
+function boot(){ startWorker(); }
+$('run').addEventListener('click', () => (running || waiting) ? stop(false) : run());
+$('clear').addEventListener('click', () => { if (running && mode === 'worker') stop(true); removeStdin(); waiting = false; clearOut(); hasRun = false; ui(); if (ready) setStatus('ready', 'Prêt'); });
+
+/* ---------- copier pour Claude ---------- */
+const fence = (txt, lang) => { const f = /```/.test(txt) ? '~~~~' : '```'; return f + (lang || '') + '\n' + txt.replace(/\s+$/, '') + '\n' + f; };
+function forClaude(){
+  const s = state(), parts = [];
+  parts.push('Ma réponse');
+  parts.push(fence(s.code || '', 'python'));
+  let res = hasRun ? transcript : '';
+  if (res.length > 3000) res = res.slice(0, 3000) + '\n[…coupé]';
+  parts.push(hasRun ? 'Résultat :\n' + fence(res || '(rien affiché)') : 'Résultat : pas encore lancé.');
+  return parts.join('\n\n');
+}
+function toast(t){ const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 2200); }
+function legacyCopy(t){
+  const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', '');
+  ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(ta);
+  ta.select(); ta.setSelectionRange(0, t.length);
+  let ok = false; try { ok = document.execCommand('copy'); } catch(e) {}
+  ta.remove(); return ok;
+}
+$('copy').addEventListener('click', async () => {
+  const t = forClaude();
+  try { await navigator.clipboard.writeText(t); toast('Code et résultat copiés'); return; } catch(e) {}
+  if (legacyCopy(t)) { toast('Code et résultat copiés'); return; }
+  $('dlgTxt').value = t; $('dlg').classList.add('on'); $('dlgTxt').focus(); $('dlgTxt').select();
+});
+$('dlgClose').addEventListener('click', () => $('dlg').classList.remove('on'));
+$('copyCode').addEventListener('click', async () => {
+  const t = getCode();
+  try { await navigator.clipboard.writeText(t); toast('Code copié'); return; } catch(e) {}
+  if (legacyCopy(t)) { toast('Code copié'); return; }
+  $('dlgTxt').value = t; $('dlg').classList.add('on'); $('dlgTxt').focus(); $('dlgTxt').select();
+});
+
+/* ---------- mode clair / sombre ---------- */
+const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
+const rootEl = document.documentElement;
+const darkMQ = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
+function curMode(){ return rootEl.dataset.mode || rootEl.dataset.theme || (darkMQ && darkMQ.matches ? 'dark' : 'light'); }
+function paintMode(){
+  const d = curMode() === 'dark', b = $('mode');
+  b.innerHTML = d ? SUN : MOON;
+  const l = d ? 'Passer en mode clair' : 'Passer en mode sombre';
+  b.title = l; b.setAttribute('aria-label', l);
+}
+{ const m = store.get('mode'); if (m === 'dark' || m === 'light') rootEl.dataset.mode = m; }
+paintMode();
+$('mode').addEventListener('click', () => {
+  const m = curMode() === 'dark' ? 'light' : 'dark';
+  rootEl.dataset.mode = m; store.set('mode', m); paintMode();
+  if (cm) cm.refresh();
+});
+try { darkMQ && darkMQ.addEventListener('change', paintMode); } catch (e) {}
+const modeObs = new MutationObserver(paintMode);
+modeObs.observe(rootEl, { attributes: true, attributeFilter: ['data-theme'] });
+
+/* ---------- démarrage ---------- */
+$('save').addEventListener('click', saveNow);
+document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); saveNow(); } });
+window.addEventListener('beforeunload', e => { if (isDirty()) { e.preventDefault(); e.returnValue = ''; } });
+
+function start(){
+  const saved = store.get('code');
+  plain.value = saved ?? SAMPLE.code;
+  savedCode = plain.value;
+  makeEditor();
+  paintSave(); ui();
+  boot();
+}
+start();
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+}
+</script>
+</body>
+</html>
