@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Atelier Python</title>
+<meta name="claude:search" content="Un petit atelier pour apprendre Python, façon terminal de développeur : un éditeur de code coloré, un bouton play et une console interactive où l'on tape les réponses aux input(). Modes clair et sombre, plus un mode Matrix rétro avec texte vert phosphore, police d'ordinateur des années 80, lignes de balayage et pluie de 0 et de 1. Un bouton Enregistrer garde le code, deux boutons copient le code seul ou avec son résultat.">
 <meta name="theme-color" content="#131518">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&family=VT323&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -19,6 +20,7 @@
 :root{color-scheme:light;--yel:#ffd43b;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;--ui:"Space Grotesk",system-ui,sans-serif;--bg:#ffffff;--ink:#17191c;--mute:#62676e;--line:#e6e6e3;--btn:#ffffff;--btnline:#dcdcd8;--con:#f4f4f2;--gut:#a2a6ac;--caret:#a87d00;--ans:#0b65a3;--err:#c0262d;--hint:#835d00;--ok:#2a7d3f;--var:#001080;--code:#1f1f1f;--sel:#dbe7f3;--act:#f6f6f4;--mb:#ffe98a;--kw:#af00db;--def:#795e26;--bi:#795e26;--str:#a31515;--num:#098658;--com:#008000;--op:#383a42;--meta:#795e26}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]):not([data-mode=light]){color-scheme:dark;--bg:#131518;--ink:#e7e5e1;--mute:#9aa3ad;--line:#23272d;--btn:#1a1d21;--btnline:#2a2f36;--con:#0b0c0e;--gut:#4d5560;--caret:#ffd43b;--ans:#7dd3fc;--err:#ff8a80;--hint:#ffd43b;--ok:#6fd08c;--var:#9cdcfe;--code:#d4d4d4;--sel:#26323f;--act:#181b1f;--mb:#4a4220;--kw:#c586c0;--def:#dcdcaa;--bi:#dcdcaa;--str:#ce9178;--num:#b5cea8;--com:#6a9955;--op:#d4d4d4;--meta:#dcdcaa}}
 :root[data-theme=dark]:not([data-mode=light]),:root[data-mode=dark]{color-scheme:dark;--bg:#131518;--ink:#e7e5e1;--mute:#9aa3ad;--line:#23272d;--btn:#1a1d21;--btnline:#2a2f36;--con:#0b0c0e;--gut:#4d5560;--caret:#ffd43b;--ans:#7dd3fc;--err:#ff8a80;--hint:#ffd43b;--ok:#6fd08c;--var:#9cdcfe;--code:#d4d4d4;--sel:#26323f;--act:#181b1f;--mb:#4a4220;--kw:#c586c0;--def:#dcdcaa;--bi:#dcdcaa;--str:#ce9178;--num:#b5cea8;--com:#6a9955;--op:#d4d4d4;--meta:#dcdcaa}
+html:root[data-matrix][data-matrix][data-matrix]{color-scheme:dark;--bg:rgba(0,12,4,.86);--ink:#39ff6a;--mute:#22a648;--line:#0f4d1f;--btn:rgba(0,20,6,.9);--btnline:#1b7a35;--con:rgba(0,6,2,.92);--gut:#178a39;--yel:#39ff6a;--caret:#9dffb6;--ans:#d2ffdc;--err:#ff5252;--hint:#d7ff5c;--ok:#39ff6a;--code:#39ff6a;--kw:#eafff0;--def:#8cffb0;--bi:#8cffb0;--str:#b5ff6b;--num:#5fffd0;--com:#1f9a45;--op:#2ed15c;--meta:#8cffb0;--var:#39ff6a;--sel:rgba(57,255,106,.28);--act:rgba(57,255,106,.07);--mb:rgba(57,255,106,.3);--mono:"VT323",ui-monospace,monospace;--ui:"VT323",ui-monospace,monospace}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 html{background:var(--bg)}
@@ -31,6 +33,33 @@ button:disabled{opacity:.5;cursor:default}
 </style>
 </head>
 <body>
+<canvas id="rain" aria-hidden="true"></canvas>
+<style>
+/* ---------- mode Matrix : écran phosphore des années 80 ---------- */
+#rain{position:fixed;inset:0;width:100%;height:100%;z-index:-1;display:none;opacity:.3;pointer-events:none}
+html[data-matrix]{background:#000}
+html:root[data-matrix][data-matrix][data-matrix] #rain{display:block}
+html:root[data-matrix][data-matrix][data-matrix] body{background:transparent;text-shadow:0 0 5px rgba(57,255,106,.55);font-size:19px}
+html:root[data-matrix][data-matrix][data-matrix] body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.22) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.6) 100%)}
+html:root[data-matrix][data-matrix][data-matrix] h1{font:400 28px/1 var(--ui);letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html:root[data-matrix][data-matrix][data-matrix] h1::before{content:"> "}
+html:root[data-matrix][data-matrix][data-matrix] h1::after{content:"_";animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+html:root[data-matrix][data-matrix][data-matrix] button{font:400 18px var(--ui);border-radius:3px}
+html:root[data-matrix][data-matrix][data-matrix] #run,html:root[data-matrix][data-matrix][data-matrix] #enter,html:root[data-matrix][data-matrix][data-matrix] #mx{background:#39ff6a;color:#001a07;border-color:#39ff6a;text-shadow:none;box-shadow:0 0 14px rgba(57,255,106,.55)}
+html:root[data-matrix][data-matrix][data-matrix] #run{border-radius:3px}
+html:root[data-matrix][data-matrix][data-matrix] #mx{font:400 18px var(--mono);border-radius:3px}
+html:root[data-matrix][data-matrix][data-matrix] #mode{display:none}
+html:root[data-matrix][data-matrix][data-matrix] .logo rect:first-child{fill:#001a07;stroke:#39ff6a;stroke-width:2}
+html:root[data-matrix][data-matrix][data-matrix] .logo path{stroke:#39ff6a}
+html:root[data-matrix][data-matrix][data-matrix] .logo rect:last-child{fill:#39ff6a}
+html:root[data-matrix][data-matrix][data-matrix] #edwrap{--fs:21px}
+html:root[data-matrix][data-matrix][data-matrix] #out{font-size:20px;line-height:1.45}
+html:root[data-matrix][data-matrix][data-matrix] .keys button{font:400 21px var(--mono)}
+html:root[data-matrix][data-matrix][data-matrix] #status,html:root[data-matrix][data-matrix][data-matrix] .chead,html:root[data-matrix][data-matrix][data-matrix] #clear,html:root[data-matrix][data-matrix][data-matrix] .foot,html:root[data-matrix][data-matrix][data-matrix] .bar .file{font-size:17px}
+html:root[data-matrix][data-matrix][data-matrix] #toast{background:#39ff6a;color:#001a07;text-shadow:none;font:400 20px var(--ui)}
+html:root[data-matrix][data-matrix][data-matrix] ::selection{background:rgba(57,255,106,.35)}
+</style>
 
 <style>
 header{display:flex;align-items:center;gap:10px;padding:16px max(16px,3vw) 12px;padding-top:max(16px,env(safe-area-inset-top,0px));max-width:1400px;margin:0 auto}
@@ -42,11 +71,13 @@ h1{margin:0;flex:1;font:700 22px/1.05 var(--ui);letter-spacing:-.01em}
 @keyframes pulse{50%{opacity:.3}}
 #mode{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;display:grid;place-items:center}
 #mode svg{width:18px;height:18px}
+#mx{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;font:700 12px var(--mono);letter-spacing:-.5px}
 </style>
 <header>
   <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#1f4f7a"/><path d="M11 12.8 19.3 20 11 27.2" fill="none" stroke="#ffd43b" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/><rect x="22.2" y="25.65" width="7.5" height="3.1" rx="1.55" fill="#ffd43b"/></svg>
   <h1>atelier.py</h1>
   <div id="status" role="status"><i></i><span id="stxt">chargement…</span></div>
+  <button id="mx" type="button" aria-pressed="false" aria-label="Mode Matrix" title="Mode Matrix">01</button>
   <button id="mode" type="button" aria-label="Changer de mode" title="Mode clair / sombre"></button>
 </header>
 
@@ -679,7 +710,7 @@ function paintMode(){
   const l = d ? 'Passer en mode clair' : 'Passer en mode sombre';
   b.title = l; b.setAttribute('aria-label', l);
   const tc = document.querySelector('meta[name=theme-color]');
-  if (tc) tc.setAttribute('content', d ? '#131518' : '#ffffff');
+  if (tc) tc.setAttribute('content', rootEl.dataset.matrix === '1' ? '#000000' : d ? '#131518' : '#ffffff');
 }
 { const m = store.get('mode'); if (m === 'dark' || m === 'light') rootEl.dataset.mode = m; }
 paintMode();
@@ -690,6 +721,52 @@ $('mode').addEventListener('click', () => {
 try { darkMQ && darkMQ.addEventListener('change', paintMode); } catch (e) {}
 const modeObs = new MutationObserver(paintMode);
 modeObs.observe(rootEl, { attributes: true, attributeFilter: ['data-theme'] });
+
+/* ---------- mode Matrix ---------- */
+const rain = $('rain'), rctx = rain.getContext && rain.getContext('2d');
+const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+let rainRaf = 0, rainLast = 0, drops = [], rw = 0, rh = 0;
+const CELL = 18;
+function rainSize(){
+  rw = rain.width = innerWidth; rh = rain.height = innerHeight;
+  drops = Array.from({ length: Math.ceil(rw / CELL) }, () => Math.floor(Math.random() * rh / CELL));
+  if (rctx) { rctx.fillStyle = '#000'; rctx.fillRect(0, 0, rw, rh); }
+}
+function rainStep(){
+  rctx.fillStyle = 'rgba(0,0,0,0.12)'; rctx.fillRect(0, 0, rw, rh);
+  rctx.font = (CELL - 2) + 'px VT323, monospace';
+  drops.forEach((y, i) => {
+    rctx.fillStyle = Math.random() < 0.08 ? '#d2ffdc' : '#39ff6a';
+    rctx.fillText(Math.random() < 0.5 ? '0' : '1', i * CELL, y * CELL);
+    drops[i] = (y * CELL > rh && Math.random() > 0.975) ? 0 : y + 1;
+  });
+}
+function rainLoop(t){
+  rainRaf = requestAnimationFrame(rainLoop);
+  if (t - rainLast < 70) return;
+  rainLast = t; rainStep();
+}
+function rainStart(){
+  if (!rctx) return;
+  rainSize();
+  if (calm) { for (let k = 0; k < 40; k++) rainStep(); return; }
+  cancelAnimationFrame(rainRaf); rainRaf = requestAnimationFrame(rainLoop);
+}
+function rainStop(){ cancelAnimationFrame(rainRaf); rainRaf = 0; }
+const isMatrix = () => rootEl.dataset.matrix === '1';
+function setMatrix(on, hello){
+  if (on) rootEl.dataset.matrix = '1'; else delete rootEl.dataset.matrix;
+  store.set('matrix', on ? '1' : '0');
+  $('mx').setAttribute('aria-pressed', on ? 'true' : 'false');
+  $('mx').title = on ? 'Quitter la matrice' : 'Mode Matrix';
+  on ? rainStart() : rainStop();
+  paintMode();
+  if (hello) toast(on ? '> Connexion établie. Bienvenue dans la matrice.' : 'Retour à la réalité.');
+}
+$('mx').addEventListener('click', () => setMatrix(!isMatrix(), true));
+window.addEventListener('resize', () => { if (isMatrix()) rainSize(); });
+document.addEventListener('visibilitychange', () => { if (!isMatrix() || calm) return; document.hidden ? rainStop() : (rainRaf || (rainRaf = requestAnimationFrame(rainLoop))); });
+if (store.get('matrix') === '1') setMatrix(true, false);
 
 /* ---------- démarrage ---------- */
 $('save').addEventListener('click', saveNow);
